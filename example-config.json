@@ -1,0 +1,8 @@
+{
+    "static_users": [
+        {
+            "username": "root",
+            "password": "admin"
+        }
+    ]
+}

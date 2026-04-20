@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+        <title>{% block title %}ORCA{% endblock %}</title>
+        <link rel="manifest" href="/static/manifest.json" />
+        <link href="/static/public.css" rel="stylesheet">
+        <link href="/static/famfamfam-silk.css" rel="stylesheet">
+    </head>
+    <body>
+        {% block content %}{% endblock %}
+
+    </body>
+</html>

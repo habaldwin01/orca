@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+<img src="/static/orca-logo.png" style="height:16mm;"></img><br /><br />
+<form action="/api/v1/credentials" method="POST">
+        <label for="username">Username</label>
+        <input type="text" placeholder="username" name="username" required>
+
+        <label for="password">Password</label>
+        <input type="password" placeholder="********" name="password" required>
+
+        <div class="form-button-container">
+        <button type="submit">Continue to {{service_name}} <div class="famfamfam-silk icon-door_in"></div></button>
+        <a href="{{return_link}}" class="button">Cancel <div class="famfamfam-silk icon-cancel"></div></a>
+        </div>
+</form>
+
+{% endblock %}
