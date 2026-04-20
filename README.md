@@ -1,4 +1,5 @@
 ![OAuth Rapid Client Authentication Logo](orca-logo.svg)
+
 ORCA (OAuth Rapid Client Authentication) is a simple and quick-to-launch Dockerised OAuth 2.0 server.
 
 > [!WARNING]
