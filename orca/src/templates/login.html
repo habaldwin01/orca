@@ -11,6 +11,11 @@
 
         <label for="password">Password</label>
         <input type="password" placeholder="********" name="password" required>
+        {% if otp_required %}
+
+        <label for="otp">One-time Passcode</label>
+        <input type="text" placeholder="123 456" name="otp" required>
+        {% endif %}
 
         <div class="form-button-container">
         <button type="submit">Continue to {{service_name}} <div class="famfamfam-silk icon-door_in"></div></button>

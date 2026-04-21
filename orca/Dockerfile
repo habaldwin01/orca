@@ -7,5 +7,5 @@ RUN mkdir -p /opt/orca/keys
 RUN mkdir -p /opt/orca/refs
 RUN mkdir -p /opt/orca/users
 RUN echo "{}" > /opt/orca/config.json
-ENTRYPOINT ["python3", "launch.py"]
+ENTRYPOINT ["python3", "setup_script.py"]
 STOPSIGNAL SIGQUIT

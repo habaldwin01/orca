@@ -8,10 +8,7 @@ from flask import Blueprint, request, render_template, Response, make_response, 
 
 basic_pages = Blueprint("basic_pages", __name__)
 
-with open(os.environ.get("ORCA_CONFIG", "/opt/orca/config.json"), "r") as fp:
-    orca_config = json.load(fp)
-
-@basic_pages.route("/login", methods=['GET'])
+@basic_pages.route("/sso", methods=['GET'])
 def login_page():
     service_name = "UNKNOWN SERVICE"
     return_link = "/"
