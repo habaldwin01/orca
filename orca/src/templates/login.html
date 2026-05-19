@@ -5,17 +5,25 @@
 {% block content %}
 
 <img src="/static/orca-logo.png" style="height:16mm;"></img><br /><br />
-<form action="/api/v1/credentials" method="POST">
+{% if password_fail %}
+<h3>Username or password incorrect</h3>
+{% endif %}
+{% if invalid_token %}
+<h3>Login form expired, please try again</h3>
+{% endif %}
+<form method="POST">
         <label for="username">Username</label>
-        <input type="text" placeholder="username" name="username" required>
+        <input type="text" placeholder="username" name="username" {% if pre_filled_username != None %}readonly value="{{ pre_filled_username }}"{% endif %} required />
 
         <label for="password">Password</label>
-        <input type="password" placeholder="********" name="password" required>
+        <input type="password" placeholder="********" name="password" {% if pre_filled_password != None %}readonly value="{{ pre_filled_password }}"{% endif %} required />
         {% if otp_required %}
 
         <label for="otp">One-time Passcode</label>
-        <input type="text" placeholder="123 456" name="otp" required>
+        <input type="text" placeholder="123 456" name="otp" required />
         {% endif %}
+
+        <input type="hidden" name="state_token" value="{{ state_token }}" />
 
         <div class="form-button-container">
         <button type="submit">Continue to {{service_name}} <div class="famfamfam-silk icon-door_in"></div></button>

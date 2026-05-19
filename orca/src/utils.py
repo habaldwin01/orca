@@ -18,6 +18,9 @@ def get_config():
             orca_config = json.loads(fp.read())
     return orca_config
 
+def get_url_expanded(input_url):
+    return input_url
+
 def lookup_username_object(username):
     b32_user = base64.b32encode(username.encode("utf-8")).decode("utf-8").replace("=", "")
     b32_user_file = os.path.join(get_config()["user_db_dir"], b32_user + ".json")
@@ -35,7 +38,7 @@ def lookup_username_object(username):
 
     return user_object
 
-def try_login(username, password):
+def try_login(username, password, otp_code = None):
     user_object = lookup_username_object(username)
     password_match = False
     otp_pass = True
@@ -90,7 +93,11 @@ def dict_to_state(input_dict):
 
 def state_to_dict(input_state):
     pts = input_state.split(".")
+    if len(pts) < 2:
+        return None # Invalid format
     aes_blob = base64.urlsafe_b64decode((pts[0] + "===").encode("utf-8"))
+    if len(aes_blob) < 32:
+        return None # Less than 1 AES block, no data
     encryption_iv = aes_blob[0:16]
     ciphertext = aes_blob[16:]
     signature = base64.urlsafe_b64decode((pts[1] + "===").encode("utf-8"))

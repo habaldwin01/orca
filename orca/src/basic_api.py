@@ -3,9 +3,10 @@ import json
 import requests
 import urllib
 import uuid
+import time
 from datetime import datetime
 from flask import Blueprint, request, render_template, Response, make_response, redirect
-from utils import lookup_username_object, try_login, get_config, get_keys, dict_to_state, state_to_dict
+from utils import lookup_username_object, try_login, get_config, get_keys, dict_to_state, state_to_dict, get_url_expanded
 import base64
 
 basic_api = Blueprint("basic_api", __name__)
@@ -18,6 +19,25 @@ def account_screen():
 def credentials_post():
     username = request.form.get("username", None)
     password = request.form.get("password", None)
+    otp_code = request.form.get("otp", None)
+    state_token = request.form.get("state_token", None)
+    state_dict = state_to_dict(str(state_token))
+    ctime = time.time()
+    if state_dict is not None:
+        if "t" not in state_dict.keys() or "i" not in state_dict.keys():
+            state_dict = None
+    if state_dict is None:
+        return Response(json.dumps({
+            "error": "invalidState",
+            "msg": "An invalid state token was provided"
+            }), status=400, mimetype='application/json')
+    if (state_dict["ct"] + 60) < ctime:
+        return Response(json.dumps({
+            "error": "expiredState",
+            "msg": "An expired state token was provided",
+            "state_time": state_dict["ct"],
+            "current_time": ctime
+            }), status=400, mimetype='application/json')
     response = {
             "status": "ok"
         }
@@ -25,8 +45,7 @@ def credentials_post():
     response["user_object"] = user_object
     response["password_ok"] = password_pass
     response["totp_challenge"] = not totp_pass
-    #redirect_url = "/"
-    #return redirect(orca_config["url_prefix"] + redirect_url)
+
     return Response(json.dumps(response, indent=4), status=200, mimetype='application/json')
 
 @basic_api.route("/api/v1/supply-credentials", methods=["GET"])
@@ -52,10 +71,16 @@ def token_get():
 
 @basic_api.route("/api/v1/authorize", methods=["GET"])
 def authorize_get():
-    return Response(json.dumps({
-            "error": "unimplemented",
-            "msg": "This endpoint is not yet implemented"
-            }), status=500, mimetype='application/json')
+    response_type = request.args.get("response_type", None)
+    response_mode = request.args.get("response_mode", None)
+    app_state = request.args.get("state", None)
+    app_nonce = request.args.get("nonce", None)
+    scope = request.args.get("scope", None)
+    redirect_uri = request.args.get("redirect_uri", None)
+    client_id = request.args.get("client_id", None)
+
+
+
 
 @basic_api.route("/api/v1/logout", methods=["GET"])
 def logout_get():
@@ -64,24 +89,13 @@ def logout_get():
             "msg": "This endpoint is not yet implemented"
             }), status=500, mimetype='application/json')
 
-@basic_api.route("/api/v1/generate_test_state", methods=["GET"])
-def generate_test_state_get():
-    uuid_str = str(uuid.uuid4())
-    state_str = dict_to_state({"test_uuid": uuid_str})
-    return Response(json.dumps({
-            "status": "ok",
-            "uuid": uuid_str,
-            "state": state_str,
-            "state_len": len(state_str)
-            }), status=200, mimetype='application/json')
 
-
-@basic_api.route("/api/v1/states/<state_str>", methods=["GET"])
-def parse_state_get(state_str):
-    return Response(json.dumps({
-            "status": "ok",
-            "value": state_to_dict(state_str)
-            }), status=200, mimetype='application/json')
+#@basic_api.route("/api/v1/states/<state_str>", methods=["GET"])
+#def parse_state_get(state_str):
+#    return Response(json.dumps({
+#            "status": "ok",
+#            "value": state_to_dict(state_str)
+#            }), status=200, mimetype='application/json')
 
 @basic_api.route("/api/v1/jwks.json", methods=["GET"])
 def jwk_keys_get():
